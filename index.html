@@ -561,7 +561,7 @@ const TRACKS=[];let wantMus=false;
 if(EYES){const e=$('eyes');e.innerHTML='<img alt="" src="'+EYES+'"><p>أَغَارُ أَنْ يُغْرَمَ أَحَدٌ بِعَيْنَيْكِ وَلَا يَعْلَمُ أَنَّهَا لِي، وَأَغَارُ مِنْ عَيْنٍ تَتَأَمَّلُ عَيْنَاكِ، وَأَنَا الْمُغْرَمُ بِهَا!</p>';e.classList.add('on')}
 (function(){const st=$('stars');for(let i=0;i<60;i++){const d=document.createElement('i');d.className='star';d.style.left=Math.random()*100+'%';d.style.top=Math.random()*100+'%';d.style.animationDelay=(-Math.random()*3)+'s';d.style.animationDuration=(1.5+Math.random()*2.5)+'s';if(Math.random()<.2){d.style.background='#39f0ff'}st.appendChild(d)}})();
 const aud=$('aud'),mus=$('mus');let musOn=false;
-let tk=0;aud.loop=false;aud.volume=.3;
+let tk=0;aud.preload='auto';aud.loop=false;aud.volume=.3;
 /* ---------- تأثير الراديو (ويب أوديو): فلتر راديو قديم + تشويش خفيف + طقطقة + صوت تظبيط المحطة ---------- */
 let rctx=null,rOK=false,rNg=null;
 function radioFx(){
@@ -599,15 +599,37 @@ function tuneBurst(){
 }
 const nxt=$('nxt');let tkErr=0;
 function placeNxt(){nxt.style.left=(mus.offsetWidth+18)+'px'}
-function loadTk(i){tk=(i+TRACKS.length)%TRACKS.length;aud.src=TRACKS[tk];tuneBurst()}
+let order=[],pos=0;
+function shuf(first){order=TRACKS.map((_,i)=>i);for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  if(first!=null&&order.length>1&&order[0]===first){const j=1+Math.floor(Math.random()*(order.length-1));[order[0],order[j]]=[order[j],order[0]]}pos=0}
+function loadTk(i){tk=(i+TRACKS.length)%TRACKS.length;aud.src=TRACKS[tk];tuneBurst();mSess()}
+function nextTk(){pos++;if(pos>=order.length)shuf(tk);loadTk(order[pos])}
+function prevTk(){if(pos>0){pos--;loadTk(order[pos])}else{aud.currentTime=0}}
+function mSess(){
+  if(!('mediaSession' in navigator))return;
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:'Radio · '+(tk+1),artist:'Radio',album:'Radio'})}catch(e){}
+}
+if('mediaSession' in navigator){
+  const ms=navigator.mediaSession;
+  try{ms.setActionHandler('play',()=>{musStarted=true;setMus(true)});
+  ms.setActionHandler('pause',()=>setMus(false));
+  ms.setActionHandler('nexttrack',()=>{nextTk();if(!musOn){musStarted=true;setMus(true)}else aud.play().catch(()=>{})});
+  ms.setActionHandler('previoustrack',()=>{prevTk();if(musOn)aud.play().catch(()=>{})})}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&musOn){
+    if(rctx&&rctx.state!=='running')rctx.resume().catch(()=>{});
+    if(aud.paused)aud.play().catch(()=>{});
+  }
+});
 if(TRACKS.length>1){nxt.classList.add('show');placeNxt();addEventListener('resize',placeNxt)}
 aud.addEventListener('ended',()=>{
-  if(TRACKS.length>1){loadTk(tk+1);if(musOn)aud.play().catch(()=>{})}
+  if(TRACKS.length>1){nextTk();if(musOn)aud.play().catch(()=>{})}
   else{musOn=false;mus.classList.remove('play');$('mtx').textContent='Music'}
 });
 aud.addEventListener('playing',()=>{tkErr=0});
-aud.addEventListener('error',()=>{if(TRACKS.length>1&&tkErr<TRACKS.length){tkErr++;loadTk(tk+1);if(musOn)aud.play().catch(()=>{})}});
-nxt.onclick=()=>{loadTk(tk+1);if(!musOn){musStarted=true;setMus(true)}else aud.play().catch(()=>{})};
+aud.addEventListener('error',()=>{if(TRACKS.length>1&&tkErr<TRACKS.length){tkErr++;nextTk();if(musOn)aud.play().catch(()=>{})}});
+nxt.onclick=()=>{nextTk();if(!musOn){musStarted=true;setMus(true)}else aud.play().catch(()=>{})};
 function setMus(on){musOn=on;mus.classList.toggle('play',on);$('mtx').textContent=on?'Music':'Music (off)';if(typeof placeNxt==='function')placeNxt();if(on){radioFx();if(rctx&&rctx.state==='suspended')rctx.resume().catch(()=>{});if(rNg)rNg.gain.value=.03;tuneBurst();aud.play().catch(()=>{})}else{if(rNg)rNg.gain.value=0;aud.pause()}}
 mus.onclick=()=>{musStarted=true;setMus(!musOn)};
 let musStarted=false;
@@ -618,7 +640,7 @@ let musStarted=false;
     const seen={},f=[];list.forEach(u=>{if(!u)return;const n=+u.match(/\/(\d+)\./)[1];if(seen[n])return;seen[n]=1;f.push([n,u])});
     f.sort((a,b)=>a[0]-b[0]).forEach(x=>TRACKS.push(x[1]));
     if(!TRACKS.length)return;
-    aud.src=TRACKS[0];mus.classList.add('show');
+    shuf();tk=order[0];aud.src=TRACKS[tk];mSess();mus.classList.add('show');
     if(TRACKS.length>1){nxt.classList.add('show');placeNxt();addEventListener('resize',placeNxt)}
     if(wantMus){musStarted=true;setMus(true)}
   });
