@@ -562,9 +562,44 @@ if(EYES){const e=$('eyes');e.innerHTML='<img alt="" src="'+EYES+'"><p>أَغَا
 (function(){const st=$('stars');for(let i=0;i<60;i++){const d=document.createElement('i');d.className='star';d.style.left=Math.random()*100+'%';d.style.top=Math.random()*100+'%';d.style.animationDelay=(-Math.random()*3)+'s';d.style.animationDuration=(1.5+Math.random()*2.5)+'s';if(Math.random()<.2){d.style.background='#39f0ff'}st.appendChild(d)}})();
 const aud=$('aud'),mus=$('mus');let musOn=false;
 let tk=0;aud.loop=false;aud.volume=.3;
+/* ---------- تأثير الراديو (ويب أوديو): فلتر راديو قديم + تشويش خفيف + طقطقة + صوت تظبيط المحطة ---------- */
+let rctx=null,rOK=false,rNg=null;
+function radioFx(){
+  if(rctx||location.protocol==='file:')return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    rctx=new AC();const src=rctx.createMediaElementSource(aud);
+    const hp=rctx.createBiquadFilter();hp.type='highpass';hp.frequency.value=380;hp.Q.value=.7;
+    const pk=rctx.createBiquadFilter();pk.type='peaking';pk.frequency.value=1700;pk.Q.value=.8;pk.gain.value=6;
+    const lp=rctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3600;lp.Q.value=.9;
+    const ws=rctx.createWaveShaper(),n=1024,cv=new Float32Array(n);
+    for(let i=0;i<n;i++){const x=i/(n-1)*2-1;cv[i]=Math.tanh(x*2.2)/Math.tanh(2.2)}ws.curve=cv;
+    const trem=rctx.createGain();trem.gain.value=.93;
+    const lfo=rctx.createOscillator();lfo.frequency.value=.35;const lg=rctx.createGain();lg.gain.value=.05;lfo.connect(lg);lg.connect(trem.gain);lfo.start();
+    const comp=rctx.createDynamicsCompressor();comp.threshold.value=-26;comp.ratio.value=6;
+    const out=rctx.createGain();out.gain.value=1.25;
+    src.connect(hp);hp.connect(pk);pk.connect(lp);lp.connect(ws);ws.connect(trem);trem.connect(comp);comp.connect(out);out.connect(rctx.destination);
+    const len=rctx.sampleRate*4,buf=rctx.createBuffer(1,len,rctx.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++){let v=(Math.random()*2-1)*.5;if(Math.random()<.00035)v+=(Math.random()*2-1)*2.2;d[i]=v}
+    const ns=rctx.createBufferSource();ns.buffer=buf;ns.loop=true;
+    const nb=rctx.createBiquadFilter();nb.type='bandpass';nb.frequency.value=2400;nb.Q.value=.5;
+    rNg=rctx.createGain();rNg.gain.value=0;ns.connect(nb);nb.connect(rNg);rNg.connect(out);ns.start();
+    rOK=true;
+  }catch(e){rctx=null;rOK=false}
+}
+function tuneBurst(){
+  if(!rOK)return;
+  try{const t=rctx.currentTime,len=Math.floor(rctx.sampleRate*.45),b=rctx.createBuffer(1,len,rctx.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+    const s=rctx.createBufferSource();s.buffer=b;
+    const f=rctx.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;
+    f.frequency.setValueAtTime(600,t);f.frequency.exponentialRampToValueAtTime(3200,t+.2);f.frequency.exponentialRampToValueAtTime(900,t+.45);
+    const g=rctx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.45);
+    s.connect(f);f.connect(g);g.connect(rctx.destination);s.start(t)}catch(e){}
+}
 const nxt=$('nxt');let tkErr=0;
 function placeNxt(){nxt.style.left=(mus.offsetWidth+18)+'px'}
-function loadTk(i){tk=(i+TRACKS.length)%TRACKS.length;aud.src=TRACKS[tk]}
+function loadTk(i){tk=(i+TRACKS.length)%TRACKS.length;aud.src=TRACKS[tk];tuneBurst()}
 if(TRACKS.length>1){nxt.classList.add('show');placeNxt();addEventListener('resize',placeNxt)}
 aud.addEventListener('ended',()=>{
   if(TRACKS.length>1){loadTk(tk+1);if(musOn)aud.play().catch(()=>{})}
@@ -573,7 +608,7 @@ aud.addEventListener('ended',()=>{
 aud.addEventListener('playing',()=>{tkErr=0});
 aud.addEventListener('error',()=>{if(TRACKS.length>1&&tkErr<TRACKS.length){tkErr++;loadTk(tk+1);if(musOn)aud.play().catch(()=>{})}});
 nxt.onclick=()=>{loadTk(tk+1);if(!musOn){musStarted=true;setMus(true)}else aud.play().catch(()=>{})};
-function setMus(on){musOn=on;mus.classList.toggle('play',on);$('mtx').textContent=on?'Music':'Music (off)';if(typeof placeNxt==='function')placeNxt();if(on)aud.play().catch(()=>{});else aud.pause()}
+function setMus(on){musOn=on;mus.classList.toggle('play',on);$('mtx').textContent=on?'Music':'Music (off)';if(typeof placeNxt==='function')placeNxt();if(on){radioFx();if(rctx&&rctx.state==='suspended')rctx.resume().catch(()=>{});if(rNg)rNg.gain.value=.03;tuneBurst();aud.play().catch(()=>{})}else{if(rNg)rNg.gain.value=0;aud.pause()}}
 mus.onclick=()=>{musStarted=true;setMus(!musOn)};
 let musStarted=false;
 (function(){
