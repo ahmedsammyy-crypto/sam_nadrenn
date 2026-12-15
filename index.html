@@ -230,11 +230,11 @@ svg{filter:hue-rotate(var(--hr,0deg))}
 #mu-near{display:none}
 #mu-grade{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 50% 44%,rgba(0,0,0,0) 42%,rgba(4,2,10,.32) 82%,rgba(3,1,8,.6) 100%),linear-gradient(180deg,rgba(40,60,110,.12),rgba(0,0,0,0) 45%,rgba(80,30,50,.10))}
 #mu-hint{z-index:6}
-#mu-omenu{position:absolute;left:50%;bottom:calc(10px + 122px);transform:translateX(-50%);z-index:7;display:none;flex-direction:column;gap:7px;background:#0a0510;border:4px solid var(--violet);box-shadow:5px 5px 0 #000;padding:10px;direction:rtl}
+#mu-omenu{position:absolute;left:50%;bottom:calc(10px + 122px);transform:translateX(-50%);z-index:7;display:none;flex-direction:column;gap:7px;background:#0a0510;border:4px solid var(--violet);box-shadow:5px 5px 0 #000;padding:10px;direction:rtl;max-width:94vw;max-height:46vh;overflow:auto;overscroll-behavior:contain}
 #mu-omenu.on{display:flex}
-#mu-omenu .row{display:flex;align-items:center;gap:5px}
+#mu-omenu .row{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 #mu-omenu .lab{font-size:.62rem;color:#c8bde6;min-width:34px;font-weight:700}
-#mu-omenu button{font:inherit;font-size:.58rem;background:var(--card);border:2px solid var(--violet);color:#fff;padding:5px 6px;box-shadow:2px 2px 0 #000;cursor:pointer}
+#mu-omenu button{font:inherit;font-size:.58rem;background:var(--card);border:2px solid var(--violet);color:#fff;padding:5px 6px;box-shadow:2px 2px 0 #000;cursor:pointer;white-space:nowrap}
 #mu-omenu button.on{border-color:var(--cyan);color:var(--cyan)}
 #mu-done{position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(6,3,12,.82);backdrop-filter:blur(3px);padding:20px}
 #mu-done.on{display:flex}
@@ -266,6 +266,9 @@ svg{filter:hue-rotate(var(--hr,0deg))}
 @keyframes actPop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
 @keyframes actPulse{50%{box-shadow:3px 3px 0 #000,0 0 14px rgba(57,240,255,.7)}}
 #mu-dance{transition:transform .15s}#mu-dance:active{transform:scale(.9) rotate(-6deg)}
+#mu-dmenu button{min-width:48px;min-height:48px;transition:transform .12s,border-color .12s}
+#mu-dmenu button:active{transform:translateY(2px) scale(.96)}
+#mu-dmenu button.on{border-color:var(--cyan);box-shadow:0 0 10px rgba(57,240,255,.28),3px 3px 0 #000}
 #mu-joy{border-radius:50%;background:radial-gradient(circle at 50% 50%,rgba(138,43,226,.28),rgba(10,5,16,.55) 70%);box-shadow:3px 3px 0 #000,0 0 16px rgba(138,43,226,.35),inset 0 0 14px rgba(0,0,0,.6)}
 #mu-knob{border-radius:50%;box-shadow:2px 3px 0 var(--violet),0 0 12px rgba(255,46,136,.6)}
 #mu-gmenu{bottom:calc(10px + 150px)}#mu-omenu{bottom:calc(10px + 166px)}
@@ -891,12 +894,40 @@ const FIG=(function(){
   const W=64,H=96,CX=32,GY=88,SS=4,PI=Math.PI,sin=Math.sin,cos=Math.cos,mx=Math.max,mn=Math.min;
   const HEX=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
   const sh=(h,f)=>{const c=HEX(h);return 'rgb('+c.map(v=>Math.round(mn(255,mx(0,v*f)))).join(',')+')'};
-  const HIM=o=>Object.assign({skin:'#f1ccb0',hair:'#15141b',hairH:'#33323f',jk:'#1b1b26',shirt:'#f4f4f8',tie:'#2c2c40',pants:'#16161e',shoe:'#0d0d12',sole:'#3a3a46',eye:'#3b2417',stub:1,suit:1,spider:0},o);
+  const HIM=o=>Object.assign({skin:'#eebf9e',hair:'#171310',hairH:'#34251f',jk:'#171719',shirt:'#111216',tie:null,pants:'#111216',shoe:'#171313',sole:'#514238',eye:'#38231b',stub:1,suit:0,spider:0},o);
   const HER=o=>Object.assign({skin:'#f3d3c0',hj:'#f4f2f8',top:'#2b48ac',pants:'#17161d',shoe:'#f4f2f8',sole:'#b8b4c6',eye:'#4a2c1c',lip:'#c4606c',plaid:0,spider:0},o);
   const SPM={skin:'#d41f2e',hair:'#d41f2e',hairH:'#f0485a',jk:'#d41f2e',shirt:'#d41f2e',tie:null,pants:'#2a4fc4',shoe:'#d41f2e',sole:'#7a0e18',eye:'#ffffff',stub:0,suit:0,spider:1};
   const OUT={
-    him:{suit:HIM({}),black:HIM({shirt:'#1b1b26',tie:null}),hoodie:HIM({jk:'#5a4bd0',shirt:'#7b6ce8',tie:null,pants:'#222645',shoe:'#e8e4f4',sole:'#8a86a0',suit:0}),grey:HIM({jk:'#9a9ca8',shirt:'#b8bac6',tie:null,pants:'#2c3050',shoe:'#e8e4f4',sole:'#8a86a0',suit:0}),spider:HIM(SPM)},
-    her:{blue:HER({}),plaid:HER({hj:'#2b2733',top:'#c9363f',pants:'#2a2a38',plaid:1}),white:HER({hj:'#2b2733',top:'#ecebf2',pants:'#8fa8c8'}),lilac:HER({hj:'#d9cdf0',top:'#b9a3e0',pants:'#f4f0ea',shoe:'#b9a3e0'}),spider:HER({skin:'#d41f2e',hj:'#d41f2e',top:'#d41f2e',pants:'#2a4fc4',shoe:'#d41f2e',sole:'#7a0e18',eye:'#ffffff',spider:1})}
+    him:{
+      suit:HIM({}),
+      black:HIM({skin:'#eebf9e',hair:'#171310',hairH:'#34251f',jk:'#171719',shirt:'#111216',tie:null,pants:'#111216',shoe:'#171313',sole:'#514238',suit:0}),
+      hoodie:HIM({jk:'#5a4bd0',shirt:'#7b6ce8',tie:null,pants:'#222645',shoe:'#e8e4f4',sole:'#8a86a0',suit:0}),
+      grey:HIM({jk:'#777b82',shirt:'#b8bac6',tie:null,pants:'#202431',shoe:'#e8e4f4',sole:'#8a86a0',suit:0}),
+      spider:HIM(SPM),
+      street:HIM({jk:'#292d37',shirt:'#d8d5ce',tie:null,pants:'#11141c',shoe:'#c58a52',sole:'#543b2d',suit:0}),
+      olive:HIM({jk:'#59634a',shirt:'#d4c9a7',tie:null,pants:'#34382d',shoe:'#514332',sole:'#29251f',suit:0}),
+      denim:HIM({jk:'#344c70',shirt:'#d5d9df',tie:null,pants:'#263b5a',shoe:'#e4e0d7',sole:'#77716a',suit:0}),
+      cream:HIM({jk:'#c7b99e',shirt:'#f0e7d7',tie:null,pants:'#51483e',shoe:'#8b674a',sole:'#4d392d',suit:0}),
+      red:HIM({jk:'#7c2637',shirt:'#e5d8d0',tie:null,pants:'#24202a',shoe:'#17151a',sole:'#08080b',suit:0}),
+      sport:HIM({jk:'#176b72',shirt:'#d8f0e9',tie:null,pants:'#182d3d',shoe:'#e9eceb',sole:'#84979a',suit:0}),
+      winter:HIM({jk:'#39465c',shirt:'#9eafc2',tie:null,pants:'#202b3b',shoe:'#9b7659',sole:'#554333',suit:0}),
+      navy:HIM({jk:'#172b4d',shirt:'#d9e0e9',tie:null,pants:'#111b2e',shoe:'#b88b59',sole:'#62472e',suit:0})
+    },
+    her:{
+      blue:HER({}),
+      plaid:HER({hj:'#2b2733',top:'#c9363f',pants:'#2a2a38',plaid:1}),
+      white:HER({hj:'#2b2733',top:'#ecebf2',pants:'#8fa8c8'}),
+      lilac:HER({hj:'#d9cdf0',top:'#b9a3e0',pants:'#f4f0ea',shoe:'#b9a3e0'}),
+      spider:HER({skin:'#d41f2e',hj:'#d41f2e',top:'#d41f2e',pants:'#2a4fc4',shoe:'#d41f2e',sole:'#7a0e18',eye:'#ffffff',spider:1}),
+      rose:HER({hj:'#f1d4df',top:'#c66d91',pants:'#33283b',shoe:'#c66d91',sole:'#70435a'}),
+      mint:HER({hj:'#d5e9dc',top:'#6d9c8d',pants:'#263c3b',shoe:'#e7e3d7',sole:'#8a8175'}),
+      beige:HER({hj:'#d8c7a8',top:'#a88d6c',pants:'#514638',shoe:'#8b674a',sole:'#51402f'}),
+      navy:HER({hj:'#1c2946',top:'#435d91',pants:'#171e30',shoe:'#a9b6c9',sole:'#606b7a'}),
+      pink:HER({hj:'#f4d8e8',top:'#e78db8',pants:'#54435c',shoe:'#e5b4ce',sole:'#9c7189'}),
+      winter:HER({hj:'#8c9aa9',top:'#526477',pants:'#273342',shoe:'#9b7659',sole:'#554333'}),
+      sporty:HER({hj:'#252c38',top:'#e1e5e9',pants:'#344b61',shoe:'#e8e8e8',sole:'#858b91'}),
+      elegant:HER({hj:'#241e2e',top:'#6b426e',pants:'#201b29',shoe:'#c5a36b',sole:'#725a3d'})
+    }
   };
   function mkc(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
   const BIG=mkc(W*SS,H*SS),bg=BIG.getContext('2d');
@@ -930,10 +961,10 @@ const FIG=(function(){
     const low=mx(fa.ay,na.ay);let hx=CX-1,hy=GY-3-low;
     if(sit)hy=GY-3-L2;
     const s2=sin(th*2),br=pose==='idle'||pose==='sway'?sin(th)*.45:0;
-    const lean=pose==='walk'?.075+.02*s2:(pose==='idle'?.02:(pose==='cheer'?-.04:.03));
+    const lean=pose==='walk'?.075+.02*s2:(pose==='hug'?.16:(pose==='kiss'?.22:(pose==='idle'?.02:(pose==='cheer'?-.04:.03))));
     const TL=23*sc,uX=sin(lean),uY=-cos(lean),fX=cos(lean),fY=sin(lean);
     const sx=hx+uX*TL,sy=hy+uY*TL+br,nx=sx+uX*2.2,ny=sy+uY*2.2;
-    const hd=pose==='walk'?-.03+.025*sin(th*2+.6):(pose==='idle'?.03*sin(th*.5):0),hcx=nx+sin(lean+hd)*9.5+1.1+(pose==='idle'?sin(th*.5)*.5:0),hcy=ny-cos(lean+hd)*9.5+(pose==='walk'?Math.abs(cos(th))*.7:0);
+    const hd=pose==='walk'?-.03+.025*sin(th*2+.6):(pose==='hug'?.08:(pose==='kiss'?.18:(pose==='idle'?.03*sin(th*.5):0))),hcx=nx+sin(lean+hd)*9.5+1.1+(pose==='idle'?sin(th*.5)*.5:0),hcy=ny-cos(lean+hd)*9.5+(pose==='walk'?Math.abs(cos(th))*.7:0);
     const lag=pose==='walk'?sin(th-1.2)*1.6:(pose==='idle'?sin(th*.5-.8)*.8:0);
     const mkarm=(phi,k)=>{
       let a,e;
@@ -941,6 +972,9 @@ const FIG=(function(){
       else if(pose==='cheer'){a=PI*.82+.3*sin(phi*2+k*2);e=.25}
       else if(pose==='disco'){a=k?PI*.7+.2*sin(phi*2):.35;e=.5}
       else if(pose==='sway'){a=.25*sin(phi+k*PI);e=.25}
+      else if(pose==='hug'){a=PI*.78+.08*sin(th*2+k);e=-.72}
+      else if(pose==='kiss'){a=k===0?PI*.82:PI*.58;e=k===0?-.8:-.25}
+      else if(pose==='hold'){a=PI*.48+.08*sin(th*2+k);e=.18}
       else if(sit){a=.5;e=.9}
       else{a=.08+.09*sin(th*.5+k*1.5);e=.16+.06*sin(th+k)}
       const U=12.5*sc,F=12.5*sc,ex=sx+sin(a)*U,ey=sy+cos(a)*U+(a>PI/2?0:0),a2=a+e*(a>PI/2?-1:1),hxn=ex+sin(a2)*F,hyn=ey+cos(a2)*F;
@@ -1047,7 +1081,7 @@ const FIG=(function(){
     if(sit)hy=GY-3-(L2+4);
     const wsw=pose==='walk'?sin(th)*1.1:0,hx=CX+sway*.6+wsw,TL=23*sc,sy=hy-TL+br,sx=hx+sway*.4-wsw*1.7;
     const shw=her?7.4:9.2,hw=her?5.8:6.2;
-    const hcx=sx+sway*.3+(pose==='idle'?sin(th*.5)*.9:0)+(pose==='walk'?wsw*.6:0),hcy=sy-11.2+(pose==='walk'?Math.abs(cos(th))*.6:0);
+    const hcx=sx+sway*.3+(pose==='idle'?sin(th*.5)*.9:0)+(pose==='walk'?wsw*.6:0)+(pose==='hug'?sin(th*.7)*.35:0),hcy=sy-11.2+(pose==='walk'?Math.abs(cos(th))*.6:0)+(pose==='kiss'?1.1:0);
     const pc=P.pants,pc2=sh(pc,.72);
     const drawLeg=(sgn,lf)=>{
       const x0=hx+sgn*3.6,y0=hy;
@@ -1062,8 +1096,11 @@ const FIG=(function(){
       else if(pose==='cheer'){up=-24+sin(phi*2+k*2)*3;out=5}
       else if(pose==='disco'){up=k?-22+sin(phi*2)*2:3;out=k?4:2}
       else if(pose==='sway'){up=sin(phi+k*PI)*3;out=3}
+      else if(pose==='hug'){up=-13+sin(phi*1.5+k)*.7;out=-4.8}
+      else if(pose==='kiss'){up=k===0?-17:-12;out=k===0?-3.8:-5.4}
+      else if(pose==='hold'){up=2+sin(phi+k*PI)*.5;out= k===0?1.2:-1.2}
       else if(sit){up=2;out=-1.5}
-      const x0=sx+sgn*(shw-.4),y0=sy+1.5,x1=x0+sgn*(out),y1=y0+(up<-6?up:12.5*sc+up*.2),x2=x1+sgn*(up<-6?1.5:0.2),y2=y1+(up<-6?up*.2-6:12*sc);
+      const x0=sx+sgn*(shw-.4),y0=sy+1.5,x1=x0+sgn*(out),y1=y0+(up<-6?up:12.5*sc+up*.2),x2=x1+sgn*(up<-6?(pose==='hug'? -1.2:1.5):0.2),y2=y1+(up<-6?(pose==='hug'?7.5:(pose==='kiss'?4.5:up*.2-6)):12*sc);
       const sl=P.spider?P.jk:(her?P.top:P.jk);
       limb(g,x0,y0,x1,y1,7.8*sc,6.4*sc,sl,sh(sl,.7));limb(g,x1,y1,x2,y2,6.4*sc,5*sc,sl,sh(sl,.7));ell(g,x0,y0+.6,4.2*sc,4.2*sc,sl);
       ell(g,x2,y2+(up<-6?-1.2:1.8),3,3.4,P.skin);
@@ -1119,7 +1156,7 @@ const FIG=(function(){
     const blink=pose==='blink';if(blink)pose='idle';
     if(dir==='s'||dir==='q'||dir==='r')side(bg,P,who,pose,th,blink);else front(bg,P,who,pose,th,blink,dir==='b');
     /* نزول لبكسل حاد (1.5x) + تقليل الألوان زي البيكسل آرت */
-    const K=1.5,OW=Math.round(W*K),OH=Math.round(H*K),big=bg.getImageData(0,0,W*SS,H*SS).data,c=mkc(OW,OH),g=c.getContext('2d'),id=g.createImageData(OW,OH),d=id.data,B=SS/K,Q=v=>Math.max(0,Math.min(255,Math.round(v/30)*30));
+    const K=2,OW=Math.round(W*K),OH=Math.round(H*K),big=bg.getImageData(0,0,W*SS,H*SS).data,c=mkc(OW,OH),g=c.getContext('2d'),id=g.createImageData(OW,OH),d=id.data,B=SS/K,Q=v=>Math.max(0,Math.min(255,Math.round(v/22)*22));
     for(let y=0;y<OH;y++)for(let x=0;x<OW;x++){
       const bi=((Math.floor((y+.5)*B))*W*SS+Math.floor((x+.5)*B))*4,o=(y*OW+x)*4;
       if(big[bi+3]>110){const bm=[[0,2],[3,1]][y&1][x&1]*2-3;d[o]=Q(big[bi]+bm);d[o+1]=Q(big[bi+1]+bm);d[o+2]=Q(big[bi+2]+bm);d[o+3]=255}
@@ -1261,17 +1298,30 @@ const FIG=(function(){
   /* ---------- characters: original anime sprites, drawn as SVG then rendered ---------- */
 
   const OUTFIT_DEFS={
-    him:[{id:'suit',name:'بدلة سودا'},{id:'black',name:'جاكيت أسود'},{id:'hoodie',name:'هودي بنفسجي'},{id:'grey',name:'تيشيرت رمادي'},{id:'spider',name:'سبايدرمان'}],
-    her:[{id:'blue',name:'حجاب أبيض وبلوفر'},{id:'plaid',name:'كارو أحمر'},{id:'white',name:'هودي أبيض'},{id:'lilac',name:'ليلكي'},{id:'spider',name:'سبايدرمان'}]
+    him:[
+      {id:'suit',name:'بدلة رسمية'},{id:'black',name:'جاكيت جلد أسود'},{id:'hoodie',name:'هودي بنفسجي'},
+      {id:'grey',name:'رمادي'},{id:'street',name:'ستريت وير'},{id:'olive',name:'زيتي'},{id:'denim',name:'جينز'},
+      {id:'cream',name:'كاجوال بيج'},{id:'red',name:'جاكيت نبيتي'},{id:'sport',name:'رياضي'},
+      {id:'winter',name:'شتوي'},{id:'navy',name:'كحلي'},{id:'spider',name:'سبايدرمان'}
+    ],
+    her:[
+      {id:'blue',name:'حجاب أبيض وبلوفر أزرق'},{id:'plaid',name:'كارو أحمر'},{id:'white',name:'هودي أبيض'},
+      {id:'lilac',name:'ليلكي'},{id:'rose',name:'وردي هادي'},{id:'mint',name:'نعناعي'},
+      {id:'beige',name:'بيج دافي'},{id:'navy',name:'كحلي'},{id:'pink',name:'بينك'},
+      {id:'winter',name:'شتوي'},{id:'sporty',name:'رياضي'},{id:'elegant',name:'خروجة شيك'},
+      {id:'spider',name:'سبايدرمان'}
+    ]
   };
-  let outfitIdx={him:0,her:0};
+  let outfitIdx={him:1,her:0};
   try{const _o=JSON.parse(localStorage.getItem('sn_outfit')||'{}');['him','her'].forEach(k=>{const v=_o[k];if(typeof v==='number'&&v>=0&&v<OUTFIT_DEFS[k].length)outfitIdx[k]=v})}catch(e){}
+  outfitIdx.him=1; outfitIdx.her=0;
   const SPRCACHE={};
   function spr(){}
   function saveOutfit(){try{localStorage.setItem('sn_outfit',JSON.stringify(outfitIdx))}catch(e){}}
   const om=$('mu-omenu');
   function buildOutfitMenu(){
     om.innerHTML='';
+    const title=document.createElement('div');title.className='lab';title.textContent='دولاب الملابس — اختاروا اللوك';title.style.cssText='font-size:.72rem;color:var(--pink);text-align:center;padding:2px 4px 5px';om.appendChild(title);
     ['him','her'].forEach(who=>{
       const row=document.createElement('div');row.className='row';
       const lab=document.createElement('span');lab.className='lab';lab.textContent=(who==='him'?'أحمد':'ندرين');row.appendChild(lab);
@@ -1329,7 +1379,7 @@ const FIG=(function(){
     else if(name==='stop'){line(3,3,12,12,K);line(3,12,12,3,K);line(4,3,13,12,K);line(4,12,13,3,K)}
     return c.toDataURL();
   }
-  const DANCES=[['hop','قفز'],['sway','تمايل'],['spin','لف'],['disco','ديسكو'],['couple','رقصة ثنائي'],['moon','مون ووك'],['party','حفلة'],['wave','تلويح'],['bow','انحناءة'],['flip','قلبة'],['hug','حضن'],['love','قلوب'],['run','جري'],['','وقف']];
+  const DANCES=[['hop','قفز'],['sway','تمايل'],['spin','لف'],['disco','ديسكو'],['couple','رقصة ثنائي'],['moon','مون ووك'],['party','حفلة'],['wave','تلويح'],['bow','انحناءة'],['flip','قلبة'],['hug','حضن'],['kiss','بوسة'],['hold','مسك إيد'],['love','قلوب'],['run','جري'],['','وقف']];
   $('mu-sit').innerHTML='<img class="mu-ic" alt="" src="'+icon('sit')+'">';
   $('mu-games').innerHTML='<img class="mu-ic" alt="" src="'+icon('games')+'">';
   const gm=$('mu-gmenu');[['chess','chess'],['domino','domino']].forEach(g=>{const bt=document.createElement('button');bt.setAttribute('aria-label',g[0]);bt.innerHTML='<img class="mu-ic" alt="" src="'+icon(g[1])+'">';bt.onclick=()=>{gm.classList.remove('on');window.openGame&&window.openGame(g[0])};gm.appendChild(bt)});
@@ -1912,7 +1962,7 @@ const FIG=(function(){
     const isH=o.k==='him',who=isH?'him':'her',oid=OUTFIT_DEFS[who][outfitIdx[who]].id;
     let d=seat?'f':(isH?dirV:gdir);
     const walking=!seat&&!dance&&(isH?(mag>.12&&hMv):gMvOn);
-    let pose=seat?'sit':(walking?'walk':'idle'),fn=60,fm=walking?(Math.floor((isH?hPh:gPh)/.6133)%60):(Math.floor(clock*42.8+(isH?0:20))%60);
+    let pose=seat?'sit':(walking?'walk':'idle'),fn=60,fm=walking?(Math.floor((isH?hPh:gPh)/.52)%60):(Math.floor(clock*50+(isH?0:24))%60);
     let flip=isH?face<0:gFace<0,sx=1,yo=0,xo=0;
     if(dance){const T2=danceT,p=isH?0:1.1;fn=60;fm=Math.floor((T2*9+p*3)*7.5)%60;
       if(dance==='hop'){pose='cheer';d='f';yo=-Math.abs(Math.sin(T2*7+p))*12}
@@ -1924,13 +1974,15 @@ const FIG=(function(){
       else if(dance==='wave'){pose='cheer';d='f';flip=false;ROT=Math.sin(T2*6+p)*.07;yo=-Math.abs(Math.sin(T2*3+p))*2;fm=Math.floor(T2*30)%60}
       else if(dance==='bow'){pose='idle';d='s';flip=isH?face>0:face<0;const u=((T2*.55)+(isH?0:.08))%1;ROT=(u<.5?Math.sin(u*Math.PI*2)*.9:0)*(flip?-1:1)*-1*-1;ROT=Math.abs(ROT)*(isH?1:1)*(flip?-1:1)*-1;if(u<.5)ROT=Math.sin(u*Math.PI*2)*.85*(flip?1:-1)*-1;else ROT=0;fm=Math.floor(T2*20)%60}
       else if(dance==='flip'){pose='cheer';d='f';flip=false;const u=((T2*.8)+(isH?0:.12))%1,v=Math.min(1,u*1.5);yo=-Math.sin(Math.PI*v)*38;ROT=Math.PI*2*v;if(v>=1)yo=0}
-      else if(dance==='hug'){pose='sway';d='s';flip=isH?face>0:face<0;ROT=(isH?-1:1)*(face>=0?1:-1)*.1;xo=(isH?-1:1)*(face>=0?1:-1)*(2+Math.sin(T2*2)*1.5);yo=-Math.abs(Math.sin(T2*3))*1.2;fm=Math.floor(T2*16)%60}
+      else if(dance==='hug'){pose='hug';d='f';flip=false;ROT=(isH?-.055:.055)+Math.sin(T2*1.8+p)*.018;xo=isH?9:-9;yo=-Math.abs(Math.sin(T2*2.8+p))*.9;fm=Math.floor(T2*18)%60}
+      else if(dance==='kiss'){pose='kiss';d='f';flip=false;ROT=(isH?-.065:.065)+Math.sin(T2*1.5+p)*.012;xo=isH?10:-10;yo=-Math.abs(Math.sin(T2*2.1+p))*.7;fm=Math.floor(T2*14)%60}
+      else if(dance==='hold'){pose='hold';d='f';flip=false;ROT=(isH?-.018:.018);xo=isH?3:-3;yo=-Math.abs(Math.sin(T2*3+p))*1.1;fm=Math.floor(T2*20)%60}
       else if(dance==='love'){pose='cheer';d='f';flip=false;ROT=Math.sin(T2*4+p)*.05;yo=-Math.abs(Math.sin(T2*5+p))*5}
       else if(dance==='run'){pose='walk';d='s';const ph=T2*1.3+p*.2;flip=Math.cos(ph)<0;xo=Math.sin(ph)*30;fm=Math.floor(T2*60)%60;ROT=.16;yo=-Math.abs(Math.sin(T2*13))*3}
       else if(dance==='disco'){pose='disco';d='f';yo=-Math.abs(Math.sin(T2*8+p))*6;xo=Math.sin(T2*3)*3;flip=false}
     }
     if(seat){flip=false;yo=16;if(!isH){ROT=-.1;xo=-4;yo=15}else ROT=.03}
-    else if(walking&&!dance){if(d==='s'||d==='q'||d==='r')ROT=.07;yo-=Math.abs(Math.sin((isH?hPh:gPh)/9))*1.6;sx=1+Math.sin((isH?hPh:gPh)/9)*.015}
+    else if(walking&&!dance){if(d==='s'||d==='q'||d==='r')ROT=.07;yo-=Math.abs(Math.sin((isH?hPh:gPh)/7.5))*2.1;sx=1+Math.sin((isH?hPh:gPh)/7.5)*.022}
     let sy=1;
     {const st=sqS[who],mv=walking;if(st.m!==mv){st.m=mv;st.t=clock}
       const dc=clock-st.t;if(dc<.4&&!seat&&!dance)sy=1+(mv?.04:-.06)*Math.exp(-dc*8)*Math.cos(dc*18);
